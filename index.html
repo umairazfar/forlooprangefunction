@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Loop Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .quiz-container {
+            background-color: #2d3748;
+            border-radius: 1rem;
+            padding: 2.5rem;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .question-box {
+            background-color: #4a5568;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            margin-bottom: 2rem;
+            font-size: 1.125rem;
+            font-weight: 500;
+        }
+        .code-block {
+            background-color: #1a202c;
+            color: #48bb78;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            text-align: left;
+            overflow-x: auto;
+        }
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .quiz-input {
+            background-color: #4a5568;
+            color: #e2e8f0;
+            border: 1px solid #718096;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            width: 120px;
+            text-align: center;
+            font-size: 1rem;
+        }
+        .quiz-button {
+            background-color: #6366f1;
+            color: #ffffff;
+            font-weight: bold;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .quiz-button:hover {
+            background-color: #4338ca;
+        }
+        .quiz-button:active {
+            transform: scale(0.98);
+        }
+        .result-message {
+            margin-top: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        .correct {
+            color: #48bb78;
+        }
+        .incorrect {
+            color: #f56565;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1 class="text-3xl font-bold text-gray-100 mb-6">Python `range()` Quiz</h1>
+        <div class="question-box">
+            <p>Look at the Python code below:</p>
+            <div class="code-block" id="code-block">
+                <pre><code>for i in range(2, 20, 2):
+    print(i)</code></pre>
+            </div>
+            <p class="mt-4" id="question-text"></p>
+        </div>
+        <div id="quiz-controls">
+            <div class="input-group">
+                <input type="number" id="user-answer" class="quiz-input" placeholder="Enter your answer">
+                <button id="submit-button" class="quiz-button">Submit</button>
+            </div>
+            <div id="feedback" class="result-message"></div>
+        </div>
+        <div id="end-message" class="hidden">
+            <p class="text-2xl font-bold text-green-400">Quiz Complete!</p>
+            <p class="mt-2 text-gray-300">You've successfully mastered `for` loops and the `range()` function.</p>
+        </div>
+    </div>
+
+    <script>
+        const problems = [
+            {
+                code: 'for i in range(2, 20, 2):',
+                questions: [
+                    { text: "What is the starting value of this loop?", answer: 2 },
+                    { text: "What is the ending value of this loop?", answer: 18 },
+                    { text: "What is the step count?", answer: 2 },
+                    { text: "How many times will this loop run?", answer: 9 }
+                ]
+            },
+            {
+                code: 'for i in range(10):',
+                questions: [
+                    { text: "What is the starting value of this loop?", answer: 0 },
+                    { text: "What is the ending value of this loop?", answer: 9 },
+                    { text: "What is the step count?", answer: 1 },
+                    { text: "How many times will this loop run?", answer: 10 }
+                ]
+            },
+            {
+                code: 'for i in range(5, 0, -1):',
+                questions: [
+                    { text: "What is the starting value of this loop?", answer: 5 },
+                    { text: "What is the ending value of this loop?", answer: 1 },
+                    { text: "What is the step count?", answer: -1 },
+                    { text: "How many times will this loop run?", answer: 5 }
+                ]
+            },
+            {
+                code: 'for i in range(1, 10):',
+                questions: [
+                    { text: "What is the starting value of this loop?", answer: 1 },
+                    { text: "What is the ending value of this loop?", answer: 9 },
+                    { text: "What is the step count?", answer: 1 },
+                    { text: "How many times will this loop run?", answer: 9 }
+                ]
+            },
+            {
+                code: 'for i in range(10, 0, -2):',
+                questions: [
+                    { text: "What is the starting value of this loop?", answer: 10 },
+                    { text: "What is the ending value of this loop?", answer: 2 },
+                    { text: "What is the step count?", answer: -2 },
+                    { text: "How many times will this loop run?", answer: 5 }
+                ]
+            }
+        ];
+
+        let currentProblemIndex = 0;
+        let currentQuestionIndex = 0;
+
+        const codeBlock = document.getElementById('code-block');
+        const questionText = document.getElementById('question-text');
+        const userAnswerInput = document.getElementById('user-answer');
+        const submitButton = document.getElementById('submit-button');
+        const feedback = document.getElementById('feedback');
+        const endMessage = document.getElementById('end-message');
+        const quizControls = document.getElementById('quiz-controls');
+
+        function updateQuiz() {
+            if (currentProblemIndex >= problems.length) {
+                // All problems are complete
+                quizControls.classList.add('hidden');
+                endMessage.classList.remove('hidden');
+                return;
+            }
+
+            const currentProblem = problems[currentProblemIndex];
+            const currentQuestion = currentProblem.questions[currentQuestionIndex];
+
+            codeBlock.querySelector('code').textContent = `for i in range(${currentProblem.code.match(/range\((.*)\):/)[1]}):`;
+            questionText.textContent = currentQuestion.text;
+            userAnswerInput.value = '';
+            userAnswerInput.focus();
+            feedback.textContent = '';
+            submitButton.disabled = false;
+            userAnswerInput.disabled = false;
+        }
+
+        function checkAnswer() {
+            const currentQuestion = problems[currentProblemIndex].questions[currentQuestionIndex];
+            const userAnswer = parseInt(userAnswerInput.value);
+
+            if (userAnswer === currentQuestion.answer) {
+                feedback.textContent = "Correct! Moving to the next question...";
+                feedback.className = 'result-message correct';
+                userAnswerInput.disabled = true;
+                submitButton.disabled = true;
+
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex >= problems[currentProblemIndex].questions.length) {
+                        currentProblemIndex++;
+                        currentQuestionIndex = 0;
+                        feedback.textContent = "Great job! Problem complete. Next one coming up...";
+                        feedback.className = 'result-message correct';
+                    }
+                    updateQuiz();
+                }, 2000);
+            } else {
+                feedback.textContent = "Incorrect. Please try again.";
+                feedback.className = 'result-message incorrect';
+            }
+        }
+
+        submitButton.addEventListener('click', checkAnswer);
+        userAnswerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Initial setup
+        updateQuiz();
+    </script>
+</body>
+</html>
